@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - YuvaShop</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Admin Custom CSS -->
+    <link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body class="admin-body">
+
+    <div class="admin-wrapper">
+        <!-- Sidebar Navigation -->
+        <aside class="admin-sidebar">
+            <a href="/" class="sidebar-logo">
+                <i class="fa-solid fa-bolt sidebar-logo-icon"></i>Yuva<span>Shop</span>
+            </a>
+            
+            <ul class="sidebar-menu">
+                <li class="sidebar-menu-item active" data-tab="dashboard">
+                    <span class="sidebar-link">
+                        <i class="fa-solid fa-chart-line"></i> Dashboard
+                    </span>
+                </li>
+                <li class="sidebar-menu-item" data-tab="products">
+                    <span class="sidebar-link">
+                        <i class="fa-solid fa-boxes-stacked"></i> Products
+                    </span>
+                </li>
+                <li class="sidebar-menu-item" data-tab="orders">
+                    <span class="sidebar-link">
+                        <i class="fa-solid fa-receipt"></i> Orders
+                    </span>
+                </li>
+                <li class="sidebar-menu-item" data-tab="customers">
+                    <span class="sidebar-link">
+                        <i class="fa-solid fa-users"></i> Customers
+                    </span>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <a href="/" class="btn-view-site" style="margin-bottom: 12px; justify-content: center;">
+                    <i class="fa-solid fa-store"></i> View Store
+                </a>
+                <a href="/logout/" class="btn-sidebar-logout">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="admin-main">
+            
+            <!-- Dashboard Tab -->
+            <div id="tab-dashboard" class="tab-content active">
+                <div class="admin-header">
+                    <div class="admin-header-title">
+                        <h1>Dashboard Overview</h1>
+                        <p>Welcome back, Admin. Here is what is happening in the store today.</p>
+                    </div>
+                </div>
+
+                <!-- Stats Summary Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <span>Total Revenue</span>
+                            <h2 id="stat-total-sales">₹0.00</h2>
+                        </div>
+                        <div class="stat-icon sales">
+                            <i class="fa-solid fa-indian-rupee-sign"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <span>Total Orders</span>
+                            <h2 id="stat-total-orders">0</h2>
+                        </div>
+                        <div class="stat-icon orders">
+                            <i class="fa-solid fa-receipt"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <span>Transactioned Today</span>
+                            <h2 id="stat-sold-today">0</h2>
+                        </div>
+                        <div class="stat-icon items">
+                            <i class="fa-solid fa-cart-shopping"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <span>Low Stock Alerts</span>
+                            <h2 id="stat-low-stock-count" style="color: var(--warning);">0</h2>
+                        </div>
+                        <div class="stat-icon stock">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Graphs and Low Stock list -->
+                <div class="analytics-row">
+                    <div class="analytics-card">
+                        <div class="analytics-card-header">
+                            <h3>Sales History (Last 7 Days)</h3>
+                            <span>Revenue generated per day</span>
+                        </div>
+                        <div class="chart-container" id="sales-chart-root">
+                            <!-- Populated dynamically with SVG chart bars -->
+                        </div>
+                    </div>
+
+                    <div class="analytics-card">
+                        <div class="analytics-card-header">
+                            <h3>Stock Alerts</h3>
+                            <span>Out of stock & low inventory</span>
+                        </div>
+                        <div class="warning-list" id="stock-warning-root">
+                            <!-- Populated dynamically -->
+                            <p class="empty-state-admin" style="padding: 20px 0;">Loading stock info...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Tab -->
+            <div id="tab-products" class="tab-content">
+                <div class="admin-header">
+                    <div class="admin-header-title">
+                        <h1>Product Catalog</h1>
+                        <p>Manage product details, stock, images, and categories.</p>
+                    </div>
+                    <div class="admin-header-actions" style="display: flex; gap: 12px;">
+                        <button class="btn-primary-admin" id="btn-bulk-delete" style="background: var(--danger); box-shadow: 0 0 15px rgba(239, 68, 68, 0.25); display: none; align-items: center; gap: 8px;">
+                            <i class="fa-solid fa-trash-can"></i> Delete Selected (<span id="selected-count">0</span>)
+                        </button>
+                        <button class="btn-primary-admin" id="btn-add-product-modal">
+                            <i class="fa-solid fa-plus"></i> Add New Product
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-controls">
+                    <div class="search-wrapper">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="search-products" placeholder="Search products by name or tag...">
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 40px; padding-right: 0; text-align: center;"><input type="checkbox" id="select-all-products" style="cursor: pointer; transform: scale(1.15);"></th>
+                                <th>Product Details</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Inventory</th>
+                                <th>Stock Status</th>
+                                <th style="text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="products-table-body">
+                            <!-- Dynamically loaded products -->
+                            <tr>
+                                <td colspan="7" class="empty-state-admin">
+                                    <i class="fa-solid fa-spinner fa-spin"></i> Fetching product catalog...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Orders Tab -->
+            <div id="tab-orders" class="tab-content">
+                <div class="admin-header">
+                    <div class="admin-header-title">
+                        <h1>Customer Orders</h1>
+                        <p>Track payments, view ordered items, and manage shipping status.</p>
+                    </div>
+                </div>
+
+                <div class="table-controls">
+                    <div class="search-wrapper">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="search-orders" placeholder="Search orders by ID or customer...">
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer Details</th>
+                                <th>Date & Time</th>
+                                <th>Items Summary</th>
+                                <th>Total Amount</th>
+                                <th>Current Status</th>
+                                <th style="text-align: right;">Update Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-table-body">
+                            <!-- Dynamically loaded orders -->
+                            <tr>
+                                <td colspan="7" class="empty-state-admin">
+                                    <i class="fa-solid fa-spinner fa-spin"></i> Fetching order log...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Customers Tab -->
+            <div id="tab-customers" class="tab-content">
+                <div class="admin-header">
+                    <div class="admin-header-title">
+                        <h1>Customer Directory</h1>
+                        <p>View registered customer details, dates joined, and purchase behaviors.</p>
+                    </div>
+                </div>
+
+                <div class="table-controls">
+                    <div class="search-wrapper">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="search-customers" placeholder="Search customers by name/email...">
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Customer Name</th>
+                                <th>Username</th>
+                                <th>Email Address</th>
+                                <th>Date Registered</th>
+                                <th>Total Orders</th>
+                                <th style="text-align: right;">Total Spent</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customers-table-body">
+                            <!-- Dynamically loaded customers -->
+                            <tr>
+                                <td colspan="6" class="empty-state-admin">
+                                    <i class="fa-solid fa-spinner fa-spin"></i> Loading directory...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal: Add Product -->
+    <div class="admin-modal" id="modal-add-product">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3>Add New Product</h3>
+                <button class="btn-close-modal" data-close="modal-add-product">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form class="admin-form" id="form-add-product" enctype="multipart/form-data">
+                    <div class="form-group-admin">
+                        <label for="add-name">Product Name *</label>
+                        <input type="text" id="add-name" name="name" required placeholder="e.g. Smart Watch Active 3">
+                    </div>
+                    <div class="form-group-admin">
+                        <label for="add-description">Description *</label>
+                        <textarea id="add-description" name="description" rows="3" required placeholder="Describe product details..."></textarea>
+                    </div>
+                    <div class="form-group-admin">
+                        <label for="add-price">Price (₹ INR) *</label>
+                        <input type="number" id="add-price" name="price" step="0.01" min="0" required placeholder="0.00">
+                    </div>
+                    <div class="form-group-admin">
+                        <label for="add-category">Category *</label>
+                        <select id="add-category" name="category_id" required>
+                            <!-- Dynamic category list -->
+                        </select>
+                    </div>
+                    <div class="form-group-admin">
+                        <label for="add-stock">Initial Stock *</label>
+                        <input type="number" id="add-stock" name="stock" min="0" required placeholder="0">
+                    </div>
+                    <div class="form-group-admin">
+                        <label for="add-image">Product Image File</label>
+                        <input type="file" id="add-image" name="image" accept="image/*">
+                    </div>
+                    <div class="form-actions-admin">
+                        <button type="button" class="btn-cancel-admin" data-close="modal-add-product">Cancel</button>
+                        <button type="submit" class="btn-primary-admin">Save Product</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Edit Product -->
+    <div class="admin-modal" id="modal-edit-product">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3>Edit Product Details</h3>
+                <button class="btn-close-modal" data-close="modal-edit-product">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form class="admin-form" id="form-edit-product" enctype="multipart/form-data">
+                    <input type="hidden" id="edit-id" name="id">
+                    <div class="form-group-admin">
+                        <label for="edit-name">Product Name *</label>
+                        <input type="text" id="edit-name" name="name" required>
+                    </div>
+                    <div class="form-group-admin">
+                        <label for="edit-description">Description *</label>
+                        <textarea id="edit-description" name="description" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group-admin">
+                        <label for="edit-price">Price (₹ INR) *</label>
+                        <input type="number" id="edit-price" name="price" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group-admin">
+                        <label for="edit-category">Category *</label>
+                        <select id="edit-category" name="category_id" required>
+                            <!-- Dynamic category list -->
+                        </select>
+                    </div>
+                    <div class="form-group-admin">
+                        <label for="edit-stock">Current Stock *</label>
+                        <input type="number" id="edit-stock" name="stock" min="0" required>
+                    </div>
+                    <div class="form-group-admin">
+                        <label for="edit-image">Replace Product Image</label>
+                        <input type="file" id="edit-image" name="image" accept="image/*">
+                    </div>
+                    <div class="form-actions-admin">
+                        <button type="button" class="btn-cancel-admin" data-close="modal-edit-product">Cancel</button>
+                        <button type="submit" class="btn-primary-admin">Update Product</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel Logic -->
+    <script src="/static/js/admin.js"></script>
+</body>
+</html>

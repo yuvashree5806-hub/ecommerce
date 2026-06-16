@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Products - YuvaShop</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <i class="fa-solid fa-bolt logo-icon"></i>Yuva<span>Shop</span>
+            </a>
+            
+            <ul class="nav-links">
+                <li><a href="/"><i class="fa-solid fa-house"></i> Home</a></li>
+                <li><a href="/products/" class="active"><i class="fa-solid fa-bag-shopping"></i> Products</a></li>
+                <li><a href="/orders/"><i class="fa-solid fa-receipt"></i> Orders</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <a href="/cart/" class="nav-cart-btn" id="cart-badge-container">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span class="cart-badge">0</span>
+                </a>
+                <a href="/login/" class="nav-user-btn">
+                    <i class="fa-solid fa-user"></i>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header / Search Section -->
+    <section class="search-section">
+        <div class="search-container">
+            <h1>Catalog Browser</h1>
+            <p>Search over 100+ premium products across multiple categories</p>
+            <div class="search-wrapper">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input
+                    type="text"
+                    placeholder="Type name, category or specs to search..."
+                    class="search-box"
+                >
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Products Page -->
+    <section class="products-page">
+        <!-- Categories Filter Sidebar / Tags -->
+        <div class="categories-filter">
+            <button class="category-pill active" data-category="all">All</button>
+            <button class="category-pill" data-category="electronics">Electronics</button>
+            <button class="category-pill" data-category="fashion">Fashion</button>
+            <button class="category-pill" data-category="home">Home</button>
+            <button class="category-pill" data-category="sports">Sports</button>
+            <button class="category-pill" data-category="beauty">Beauty</button>
+            <button class="category-pill" data-category="toys">Toys</button>
+            <button class="category-pill" data-category="books">Books</button>
+            <button class="category-pill" data-category="grocery">Grocery</button>
+        </div>
+
+        <div class="product-grid" id="catalog-grid">
+            <!-- Dynamic products will load here -->
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-info">
+                <h3>Yuva<span>Shop</span></h3>
+                <p>Your one-stop destination for premium electronics and lifestyle fashion accessories.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/products/">Products</a></li>
+                    <li><a href="/cart/">Cart</a></li>
+                    <li><a href="/orders/">My Orders</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 YuvaShop. All Rights Reserved. Crafted with <i class="fa-solid fa-heart text-danger"></i> by Antigravity.</p>
+        </div>
+    </footer>
+
+    <!-- Script -->
+    <script src="/static/js/script.js"></script>
+</body>
+</html>

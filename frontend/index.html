@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YuvaShop - Premium Electronics & Fashion</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <i class="fa-solid fa-bolt logo-icon"></i>Yuva<span>Shop</span>
+            </a>
+            
+            <ul class="nav-links">
+                <li><a href="/" class="active"><i class="fa-solid fa-house"></i> Home</a></li>
+                <li><a href="/products/"><i class="fa-solid fa-bag-shopping"></i> Products</a></li>
+                <li><a href="/orders/"><i class="fa-solid fa-receipt"></i> Orders</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <a href="/cart/" class="nav-cart-btn" id="cart-badge-container">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span class="cart-badge">0</span>
+                </a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'logout' %}" class="nav-user-btn logout-btn">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </a>
+                {% else %}
+                    <a href="/login/" class="nav-user-btn">
+                        <i class="fa-solid fa-user"></i>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <span class="hero-subtitle">Exclusive Summer Collection 2026</span>
+            <h1>Unleash the Power of Modern Technology</h1>
+            <p>Explore high-performance laptops, top-tier smartphones, and premium accessories at unbeatable prices.</p>
+            <div class="hero-buttons">
+                <a href="/products/" class="btn btn-primary">Shop Now <i class="fa-solid fa-arrow-right"></i></a>
+                <a href="/products/?q=Watch" class="btn btn-secondary">View Watch Series</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section class="featured">
+        <div class="section-header">
+            <h2>Featured Products</h2>
+            <p>Our top trending items handpicked for you</p>
+        </div>
+
+        <div class="product-grid" id="featured-grid">
+            <!-- Dynamic products will load here -->
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-info">
+                <h3>Yuva<span>Shop</span></h3>
+                <p>Your one-stop destination for premium electronics and lifestyle fashion accessories.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/products/">Products</a></li>
+                    <li><a href="/cart/">Cart</a></li>
+                    <li><a href="/orders/">My Orders</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 YuvaShop. All Rights Reserved. Crafted with <i class="fa-solid fa-heart text-danger"></i> by Yuvashree.</p>
+        </div>
+    </footer>
+
+    <!-- Script -->
+    <script src="/static/js/script.js"></script>
+</body>
+</html>

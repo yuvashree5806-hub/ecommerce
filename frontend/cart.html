@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - YuvaShop</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+               <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <i class="fa-solid fa-bolt logo-icon"></i>Yuva<span>Shop</span>
+            </a>
+            
+            <ul class="nav-links">
+                <li><a href="/"><i class="fa-solid fa-house"></i> Home</a></li>
+                <li><a href="/products/"><i class="fa-solid fa-bag-shopping"></i> Products</a></li>
+                <li><a href="/orders/"><i class="fa-solid fa-receipt"></i> Orders</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <a href="/cart/" class="nav-cart-btn active" id="cart-badge-container">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span class="cart-badge">0</span>
+                </a>
+                <a href="/login/" class="nav-user-btn">
+                    <i class="fa-solid fa-user"></i>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Cart Container -->
+    <main class="cart-page-wrapper">
+        <h1>Shopping Cart</h1>
+        
+        <div class="cart-grid-container">
+            <!-- Left Side: Items list -->
+            <div class="cart-items-column">
+                <div class="cart-item-list" id="cart-items-list">
+                    <!-- Dynamic cart items will load here -->
+                    <div class="empty-cart-state">
+                        <i class="fa-solid fa-cart-flatbed"></i>
+                        <p>Loading your cart...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Order Summary -->
+            <div class="cart-summary-column">
+                <div class="summary-invoice-card">
+                    <h2>Order Summary</h2>
+                    <div class="invoice-row">
+                        <span>Items Subtotal</span>
+                        <span>₹<span id="invoice-subtotal">0.00</span></span>
+                    </div>
+                    <div class="invoice-row">
+                        <span>Shipping Fee</span>
+                        <span id="invoice-shipping">Free</span>
+                    </div>
+                    <div class="invoice-row">
+                        <span>GST (18%)</span>
+                        <span>₹<span id="invoice-tax">0.00</span></span>
+                    </div>
+                    <hr class="invoice-divider">
+                    <div class="invoice-row grand-total">
+                        <span>Total Price</span>
+                        <span>₹<span id="invoice-total">0.00</span></span>
+                    </div>
+                    
+                    <div class="checkout-actions">
+                        <a href="/checkout/" class="btn btn-checkout">
+                            Proceed to Checkout <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                        <a href="/products/" class="btn btn-continue">
+                            <i class="fa-solid fa-arrow-left"></i> Continue Shopping
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-info">
+                <h3>Yuva<span>Shop</span></h3>
+                <p>Your one-stop destination for premium electronics and lifestyle fashion accessories.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/products/">Products</a></li>
+                    <li><a href="/cart/">Cart</a></li>
+                    <li><a href="/orders/">My Orders</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 YuvaShop. All Rights Reserved. Crafted with <i class="fa-solid fa-heart text-danger"></i> by Antigravity.</p>
+        </div>
+    </footer>
+
+    <!-- Script -->
+    <script src="/static/js/script.js"></script>
+</body>
+</html>
