@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller Dashboard - YuvaShop</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Admin Custom CSS (used for dashboard styling) -->
+    <link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body class="admin-body">
+
+    <div class="admin-wrapper">
+        <!-- Sidebar Navigation -->
+        <aside class="admin-sidebar" style="background: linear-gradient(180deg, #111827 0%, #0f172a 100%); border-right: 1px solid rgba(255,255,255,0.05);">
+            <a href="/" class="sidebar-logo">
+                <i class="fa-solid fa-bolt sidebar-logo-icon" style="color: var(--success); text-shadow: 0 0 12px rgba(16, 185, 129, 0.4);"></i>Yuva<span>Shop</span>
+                <span style="font-size: 10px; display: block; text-transform: uppercase; letter-spacing: 2px; color: var(--success); font-weight: 800; margin-top: 4px;">Seller</span>
+            </a>
+            
+            <ul class="sidebar-menu">
+                <li class="sidebar-menu-item active" data-tab="dashboard">
+                    <span class="sidebar-link">
+                        <i class="fa-solid fa-chart-line"></i> Dashboard
+                    </span>
+                </li>
+                <li class="sidebar-menu-item" data-tab="products">
+                    <span class="sidebar-link">
+                        <i class="fa-solid fa-boxes-stacked"></i> Products
+                    </span>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <a href="/" class="btn-view-site" style="margin-bottom: 12px; justify-content: center;">
+                    <i class="fa-solid fa-store"></i> View Store
+                </a>
+                <a href="/logout/" class="btn-sidebar-logout">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="admin-main">
+            
+            <!-- Dashboard Tab -->
+            <div id="tab-dashboard" class="tab-content active">
+                <div class="admin-header">
+                    <div class="admin-header-title">
+                        <h1>Brand Dashboard Overview</h1>
+                        <p>Welcome back, <strong>{{ brand_name }}</strong>. Here is the inventory summary for your products.</p>
+                    </div>
+                </div>
+
+                <!-- Stats Summary Cards -->
+                <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <span>Your Total Products</span>
+                            <h2 id="stat-total-products">0</h2>
+                        </div>
+                        <div class="stat-icon sales" style="background: rgba(16, 185, 129, 0.1); color: var(--success);">
+                            <i class="fa-solid fa-boxes-stacked"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <span>Low Stock Alerts</span>
+                            <h2 id="stat-low-stock" style="color: var(--warning);">0</h2>
+                        </div>
+                        <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--warning);">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <span>Out of Stock</span>
+                            <h2 id="stat-out-of-stock" style="color: var(--danger);">0</h2>
+                        </div>
+                        <div class="stat-icon" style="background: rgba(239, 68, 68, 0.1); color: var(--danger);">
+                            <i class="fa-solid fa-circle-xmark"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="analytics-row" style="margin-top: 30px;">
+                    <div class="analytics-card" style="flex: 1;">
+                        <div class="analytics-card-header">
+                            <h3>Brand Summary</h3>
+                            <span>Information about your seller store</span>
+                        </div>
+                        <div style="padding: 24px; color: var(--text-muted); font-size: 14px; line-height: 1.6;">
+                            <p style="margin-bottom: 12px;"><i class="fa-solid fa-store" style="color: var(--success); margin-right: 8px; width: 20px;"></i> Brand Tag: <strong>{{ brand_name }}</strong></p>
+                            <p style="margin-bottom: 12px;"><i class="fa-solid fa-envelope" style="color: var(--success); margin-right: 8px; width: 20px;"></i> Email: <strong>{{ request.user.email }}</strong></p>
+                            <p><i class="fa-solid fa-circle-info" style="color: var(--success); margin-right: 8px; width: 20px;"></i> Seller Status: <span class="badge in-stock" style="padding: 2px 8px; font-size: 11px;">Active</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Tab -->
+            <div id="tab-products" class="tab-content">
+                <div class="admin-header">
+                    <div class="admin-header-title">
+                        <h1>Your Product Inventory</h1>
+                        <p>Manage details, stock level, images, and categories for products listed under your brand.</p>
+                    </div>
+                    <div class="admin-header-actions">
+                        <button class="btn-primary-admin" id="btn-add-product-modal" style="background: var(--success); box-shadow: 0 0 15px rgba(16, 185, 129, 0.25);">
+                            <i class="fa-solid fa-plus"></i> Add Brand Product
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-controls">
+                    <div class="search-wrapper">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="search-products" placeholder="Search your products...">
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Product Details</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Inventory</th>
+                                <th>Stock Status</th>
+                                <th style="text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="products-table-body">
+                            <tr>
+                                <td colspan="6" class="empty-state-admin">
+                                    <i class="fa-solid fa-spinner fa-spin"></i> Fetching product catalog...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal: Add Product -->
+    <div class="admin-modal" id="modal-add-product">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3>Add New Brand Product</h3>
+                <button class="btn-close-modal" data-close="modal-add-product">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form class="admin-form" id="form-add-product" enctype="multipart/form-data">
+                    <div class="form-group-admin">
+                        <label for="add-name">Product Name *</label>
+                        <input type="text" id="add-name" name="name" required placeholder="e.g. Wireless Headset Pro">
+                    </div>
+                    <div class="form-group-admin">
+                        <label for="add-description">Description *</label>
+                        <textarea id="add-description" name="description" rows="3" required placeholder="Describe product details..."></textarea>
+                    </div>
+                    <div class="form-group-admin">
+                        <label for="add-price">Price (₹ INR) *</label>
+                        <input type="number" id="add-price" name="price" step="0.01" min="0" required placeholder="0.00">
+                    </div>
+                    <div class="form-group-admin">
+                        <label for="add-category">Category *</label>
+                        <select id="add-category" name="category_id" required>
+                            <!-- Dynamic category list -->
+                        </select>
+                    </div>
+                    <div class="form-group-admin">
+                        <label for="add-stock">Initial Stock *</label>
+                        <input type="number" id="add-stock" name="stock" min="0" required placeholder="0">
+                    </div>
+                    <div class="form-group-admin">
+                        <label for="add-image">Product Image File</label>
+                        <input type="file" id="add-image" name="image" accept="image/*">
+                    </div>
+                    <div class="form-actions-admin">
+                        <button type="button" class="btn-cancel-admin" data-close="modal-add-product">Cancel</button>
+                        <button type="submit" class="btn-primary-admin" style="background: var(--success);">Save Product</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Edit Product -->
+    <div class="admin-modal" id="modal-edit-product">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3>Edit Product Details</h3>
+                <button class="btn-close-modal" data-close="modal-edit-product">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form class="admin-form" id="form-edit-product" enctype="multipart/form-data">
+                    <input type="hidden" id="edit-id" name="id">
+                    <div class="form-group-admin">
+                        <label for="edit-name">Product Name *</label>
+                        <input type="text" id="edit-name" name="name" required>
+                    </div>
+                    <div class="form-group-admin">
+                        <label for="edit-description">Description *</label>
+                        <textarea id="edit-description" name="description" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group-admin">
+                        <label for="edit-price">Price (₹ INR) *</label>
+                        <input type="number" id="edit-price" name="price" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group-admin">
+                        <label for="edit-category">Category *</label>
+                        <select id="edit-category" name="category_id" required>
+                            <!-- Dynamic category list -->
+                        </select>
+                    </div>
+                    <div class="form-group-admin">
+                        <label for="edit-stock">Current Stock *</label>
+                        <input type="number" id="edit-stock" name="stock" min="0" required>
+                    </div>
+                    <div class="form-group-admin">
+                        <label for="edit-image">Replace Product Image</label>
+                        <input type="file" id="edit-image" name="image" accept="image/*">
+                    </div>
+                    <div class="form-actions-admin">
+                        <button type="button" class="btn-cancel-admin" data-close="modal-edit-product">Cancel</button>
+                        <button type="submit" class="btn-primary-admin" style="background: var(--success);">Update Product</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seller Panel Logic -->
+    <script src="/static/js/seller.js"></script>
+</body>
+</html>

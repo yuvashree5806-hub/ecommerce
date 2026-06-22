@@ -53,6 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initForms();
     initSearchFilters();
     initBulkDelete();
+    initZoomImages();
 });
 
 // 1. Sidebar Tab Swapping
@@ -85,6 +86,8 @@ function initTabs() {
                 loadOrdersTable();
             } else if (selectedTab === 'customers') {
                 loadCustomersTable();
+            } else if (selectedTab === 'sellers') {
+                loadSellersTable();
             }
         });
     });
@@ -219,7 +222,7 @@ async function loadProductsTable() {
     const tbody = document.getElementById('products-table-body');
     if (!tbody) return;
 
-    tbody.innerHTML = '<tr><td colspan="6" class="empty-state-admin"><i class="fa-solid fa-spinner fa-spin"></i> Loading product table...</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8" class="empty-state-admin"><i class="fa-solid fa-spinner fa-spin"></i> Loading product table...</td></tr>';
     
     try {
         const res = await fetch(`${ADMIN_API}/products/`);
@@ -230,7 +233,7 @@ async function loadProductsTable() {
         renderProducts(allProducts);
     } catch (err) {
         console.error(err);
-        tbody.innerHTML = '<tr><td colspan="6" class="empty-state-admin" style="color: var(--danger);">Failed to retrieve product records.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-state-admin" style="color: var(--danger);">Failed to retrieve product records.</td></tr>';
     }
 }
 
@@ -246,7 +249,7 @@ function renderProducts(productsList) {
     updateBulkDeleteButton();
     
     if (!productsList.length) {
-        tbody.innerHTML = '<tr><td colspan="7" class="empty-state-admin">No products match your search query.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-state-admin">No products match your search query.</td></tr>';
         return;
     }
 
@@ -268,6 +271,11 @@ function renderProducts(productsList) {
                         <span class="order-items-summary" title="${p.description}">${p.description}</span>
                     </div>
                 </div>
+            </td>
+            <td>
+                <span class="badge" style="background: rgba(99, 102, 241, 0.1); color: #6366f1; border: 1px solid rgba(99, 102, 241, 0.2); font-weight: 600; padding: 3px 8px; font-size: 11px; border-radius: 4px;">
+                    ${p.brand_tag || 'YuvaShop'}
+                </span>
             </td>
             <td>${p.category || 'Uncategorized'}</td>
             <td>₹${formatPrice(p.price)}</td>
@@ -467,6 +475,42 @@ function initModals() {
     });
 }
 
+// 8.5. Image Zoom Handler
+function initZoomImages() {
+    document.addEventListener('click', (e) => {
+        const zoomImg = e.target.closest('.product-row-img, .warning-item-img');
+        if (zoomImg) {
+            const modal = document.getElementById('modal-zoom-image');
+            const modalImg = document.getElementById('zoom-modal-img');
+            const modalTitle = document.getElementById('zoom-modal-title');
+            if (modal && modalImg) {
+                modalImg.src = zoomImg.src;
+                
+                // Get dynamic title text
+                let titleText = 'Product Image';
+                if (zoomImg.classList.contains('product-row-img')) {
+                    const infoContainer = zoomImg.closest('.product-row-info');
+                    if (infoContainer) {
+                        const h4 = infoContainer.querySelector('.product-row-name h4');
+                        if (h4) titleText = h4.textContent;
+                    }
+                } else if (zoomImg.classList.contains('warning-item-img')) {
+                    const infoContainer = zoomImg.closest('.warning-item');
+                    if (infoContainer) {
+                        const h4 = infoContainer.querySelector('.warning-item-info h4');
+                        if (h4) titleText = h4.textContent;
+                    }
+                }
+                
+                if (modalTitle) {
+                    modalTitle.textContent = titleText;
+                }
+                modal.classList.add('open');
+            }
+        }
+    });
+}
+
 function openEditProductModal(productId) {
     const product = allProducts.find(p => p.id === parseInt(productId));
     if (!product) return;
@@ -621,6 +665,19 @@ function initSearchFilters() {
             renderCustomers(filtered);
         });
     }
+
+    const searchSellInput = document.getElementById('search-sellers');
+    if (searchSellInput) {
+        searchSellInput.addEventListener('input', () => {
+            const query = searchSellInput.value.trim().toLowerCase();
+            const filtered = allSellers.filter(s => 
+                s.brand_name.toLowerCase().includes(query) || 
+                s.name.toLowerCase().includes(query) ||
+                s.email.toLowerCase().includes(query)
+            );
+            renderSellers(filtered);
+        });
+    }
 }
 
 // Bulk Selection and Deletion Logic
@@ -692,4 +749,51 @@ function updateBulkDeleteButton() {
     } else {
         btnBulkDelete.style.display = 'none';
     }
+}
+
+// 12. Sellers Management APIs & Directory
+let allSellers = [];
+
+async function loadSellersTable() {
+    const tbody = document.getElementById('sellers-table-body');
+    if (!tbody) return;
+
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state-admin"><i class="fa-solid fa-spinner fa-spin"></i> Loading sellers directory...</td></tr>';
+    
+    try {
+        const res = await fetch(`${ADMIN_API}/sellers/`);
+        if (!res.ok) throw new Error('Failed to load sellers');
+        const data = await res.json();
+        allSellers = data.sellers || [];
+        
+        renderSellers(allSellers);
+    } catch (err) {
+        console.error(err);
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state-admin" style="color: var(--danger);">Failed to retrieve seller records.</td></tr>';
+    }
+}
+
+function renderSellers(sellersList) {
+    const tbody = document.getElementById('sellers-table-body');
+    if (!tbody) return;
+
+    tbody.innerHTML = '';
+    
+    if (!sellersList.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state-admin">No sellers match your search query.</td></tr>';
+        return;
+    }
+
+    sellersList.forEach(s => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td style="font-weight: 700; color: #6366f1;"><i class="fa-solid fa-store" style="margin-right: 6px;"></i> ${s.brand_name}</td>
+            <td>${s.name}</td>
+            <td>${s.email}</td>
+            <td>${s.phone || 'N/A'}</td>
+            <td>${s.date_joined}</td>
+            <td style="text-align: right; font-weight: 600;">${s.products_count} products</td>
+        `;
+        tbody.appendChild(row);
+    });
 }

@@ -158,6 +158,7 @@ function createProductCard(product) {
     const stockClass = isOutOfStock ? 'outofstock' : 'instock';
     const stockText = isOutOfStock ? 'Out of Stock' : 'In Stock';
     const categoryName = product.category || 'Product';
+    const brandTag = product.brand_tag || 'YuvaShop';
     
     card.innerHTML = `
         <div class="card-image-wrapper">
@@ -166,6 +167,7 @@ function createProductCard(product) {
             <img src="${product.image}" alt="${product.name}" onerror="this.src='/static/images/laptop.jpg'">
         </div>
         <div class="card-body">
+            <span class="card-brand">Brand: ${brandTag}</span>
             <h3>${product.name}</h3>
             <p class="price">₹${formatPrice(product.price)}</p>
             <p class="desc">${product.description}</p>
@@ -304,6 +306,7 @@ async function initProductDetailsPage() {
             
             <div class="details-info">
                 <span class="details-category">${categoryName}</span>
+                <span class="details-brand-tag" style="font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; display: block; text-transform: uppercase; letter-spacing: 0.5px;">Brand: <span style="color: var(--primary);">${product.brand_tag || 'YuvaShop'}</span></span>
                 <h1>${product.name}</h1>
                 
                 <div class="details-status-row">

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register as Seller - YuvaShop</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <i class="fa-solid fa-bolt logo-icon"></i>Yuva<span>Shop</span>
+            </a>
+            
+            <ul class="nav-links">
+                <li><a href="/"><i class="fa-solid fa-house"></i> Home</a></li>
+                <li><a href="/products/"><i class="fa-solid fa-bag-shopping"></i> Products</a></li>
+                <li><a href="/orders/"><i class="fa-solid fa-receipt"></i> Orders</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <a href="/cart/" class="nav-cart-btn" id="cart-badge-container">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span class="cart-badge">0</span>
+                </a>
+                <a href="/login/" class="nav-user-btn">
+                    <i class="fa-solid fa-user"></i>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Register Form -->
+    <main class="auth-page-wrapper">
+        <div class="auth-card-container">
+            <div class="auth-header">
+                <h2>Seller Registration</h2>
+                <p>Register to list your products and display your brand tag on YuvaShop</p>
+            </div>
+            
+            <form class="auth-form" id="register-form" method="post" action="{% url 'seller_register' %}">
+                {% csrf_token %}
+                {% if messages %}
+                    <div class="auth-messages">
+                        {% for message in messages %}
+                            <div class="auth-message auth-message-{{ message.tags }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="seller-brand">Brand Name / Tag *</label>
+                    <div class="input-icon-wrapper">
+                        <i class="fa-solid fa-store input-icon"></i>
+                        <input type="text" id="seller-brand" name="brand_name" placeholder="e.g. ApexGear, Sony, Nike" required value="{{ brand_name|default:'' }}">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="register-name">Full Name *</label>
+                    <div class="input-icon-wrapper">
+                        <i class="fa-solid fa-user-pen input-icon"></i>
+                        <input type="text" id="register-name" name="name" placeholder="John Doe" required value="{{ name|default:'' }}">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="register-email">Email Address *</label>
+                    <div class="input-icon-wrapper">
+                        <i class="fa-solid fa-envelope input-icon"></i>
+                        <input type="email" id="register-email" name="email" placeholder="seller@domain.com" required value="{{ email|default:'' }}">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="register-phone">Phone Number *</label>
+                    <div class="input-icon-wrapper">
+                        <i class="fa-solid fa-phone input-icon"></i>
+                        <input type="tel" id="register-phone" name="phone_number" placeholder="e.g. 9876543210" required value="{{ phone_number|default:'' }}">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="register-password">Password *</label>
+                    <div class="input-icon-wrapper">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        <input type="password" id="register-password" name="password" placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="register-confirm">Confirm Password *</label>
+                    <div class="input-icon-wrapper">
+                        <i class="fa-solid fa-circle-check input-icon"></i>
+                        <input type="password" id="register-confirm" name="confirm" placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-auth" style="background: var(--success); box-shadow: 0 0 15px rgba(16, 185, 129, 0.25);">
+                    Create Seller Account <i class="fa-solid fa-user-plus"></i>
+                </button>
+            </form>
+
+            <div class="auth-footer-links">
+                <p>Already have a seller account? <a href="/seller/login/">Sign In Here</a></p>
+                <p>Register as customer? <a href="/register/">Register Customer</a></p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-info">
+                <h3>Yuva<span>Shop</span></h3>
+                <p>Your one-stop destination for premium electronics and lifestyle fashion accessories.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/products/">Products</a></li>
+                    <li><a href="/cart/">Cart</a></li>
+                    <li><a href="/orders/">My Orders</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 YuvaShop. All Rights Reserved. Crafted with <i class="fa-solid fa-heart text-danger"></i> by Yuvashree.</p>
+        </div>
+    </footer>
+
+    <!-- Script -->
+    <script src="/static/js/script.js"></script>
+</body>
+</html>

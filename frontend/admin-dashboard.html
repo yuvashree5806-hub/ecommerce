@@ -43,6 +43,11 @@
                         <i class="fa-solid fa-users"></i> Customers
                     </span>
                 </li>
+                <li class="sidebar-menu-item" data-tab="sellers">
+                    <span class="sidebar-link">
+                        <i class="fa-solid fa-store"></i> Sellers
+                    </span>
+                </li>
             </ul>
 
             <div class="sidebar-footer">
@@ -162,6 +167,7 @@
                             <tr>
                                 <th style="width: 40px; padding-right: 0; text-align: center;"><input type="checkbox" id="select-all-products" style="cursor: pointer; transform: scale(1.15);"></th>
                                 <th>Product Details</th>
+                                <th>Seller/Brand</th>
                                 <th>Category</th>
                                 <th>Price</th>
                                 <th>Inventory</th>
@@ -172,7 +178,7 @@
                         <tbody id="products-table-body">
                             <!-- Dynamically loaded products -->
                             <tr>
-                                <td colspan="7" class="empty-state-admin">
+                                <td colspan="8" class="empty-state-admin">
                                     <i class="fa-solid fa-spinner fa-spin"></i> Fetching product catalog...
                                 </td>
                             </tr>
@@ -252,6 +258,46 @@
                         </thead>
                         <tbody id="customers-table-body">
                             <!-- Dynamically loaded customers -->
+                            <tr>
+                                <td colspan="6" class="empty-state-admin">
+                                    <i class="fa-solid fa-spinner fa-spin"></i> Loading directory...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Sellers Tab -->
+            <div id="tab-sellers" class="tab-content">
+                <div class="admin-header">
+                    <div class="admin-header-title">
+                        <h1>Seller Directory</h1>
+                        <p>View registered brand sellers and monitor their catalog counts.</p>
+                    </div>
+                </div>
+
+                <div class="table-controls">
+                    <div class="search-wrapper">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="search-sellers" placeholder="Search sellers by brand, name or email...">
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Brand Name</th>
+                                <th>Seller Name</th>
+                                <th>Email Address</th>
+                                <th>Phone Number</th>
+                                <th>Date Registered</th>
+                                <th style="text-align: right;">Total Products</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sellers-table-body">
+                            <!-- Dynamically loaded sellers -->
                             <tr>
                                 <td colspan="6" class="empty-state-admin">
                                     <i class="fa-solid fa-spinner fa-spin"></i> Loading directory...
@@ -354,6 +400,17 @@
                     </div>
                 </form>
             </div>
+        </div>
+    </div>
+
+    <!-- Modal: Zoom Product Image -->
+    <div class="admin-modal" id="modal-zoom-image" style="background: rgba(0, 0, 0, 0.85);">
+        <div class="zoom-modal-container">
+            <button class="btn-close-modal" data-close="modal-zoom-image" style="position: absolute; top: -45px; right: 0; background: none; border: none; color: #fff; font-size: 24px; cursor: pointer; transition: transform 0.2s ease;">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <img id="zoom-modal-img" src="" alt="Zoomed Product Image">
+            <h3 id="zoom-modal-title">Product Name</h3>
         </div>
     </div>
 

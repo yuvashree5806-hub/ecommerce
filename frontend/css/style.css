@@ -439,6 +439,15 @@ button, input, select {
     flex-grow: 1;
 }
 
+.card-brand {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+}
+
 .card-body h3 {
     font-size: 17px;
     font-weight: 600;
