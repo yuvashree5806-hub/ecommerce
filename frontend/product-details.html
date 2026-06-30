@@ -59,6 +59,50 @@
                 </div>
             </div>
         </section>
+
+        <!-- Reviews Section -->
+        <section class="reviews-section" id="reviews-root" style="max-width: 1200px; margin: 40px auto; padding: 0 20px;">
+            <div class="reviews-header">
+                <h2><i class="fa-solid fa-star"></i> Customer Reviews</h2>
+                <div id="average-rating-display" style="display: flex; align-items: center; gap: 8px; margin-top: 8px;">
+                    <span id="avg-rating-stars"></span>
+                    <span id="avg-rating-text" style="font-weight: 600; color: var(--primary);"></span>
+                    <span id="review-count" style="color: var(--text-secondary); font-size: 14px;"></span>
+                </div>
+            </div>
+            
+            <!-- Review Form -->
+            <div class="review-form-container" id="review-form-container" style="background: #f8fafc; padding: 24px; border-radius: 12px; margin-bottom: 32px; display: none;">
+                <h3 style="margin-bottom: 16px;">Write a Review</h3>
+                <form id="review-form" enctype="multipart/form-data">
+                    <div style="margin-bottom: 16px;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 500;">Rating *</label>
+                        <div id="star-rating-input" style="display: flex; gap: 8px; font-size: 24px; cursor: pointer;">
+                            <span data-rating="1" class="star">★</span>
+                            <span data-rating="2" class="star">★</span>
+                            <span data-rating="3" class="star">★</span>
+                            <span data-rating="4" class="star">★</span>
+                            <span data-rating="5" class="star">★</span>
+                        </div>
+                        <input type="hidden" id="rating-input" name="rating" required>
+                    </div>
+                    <div style="margin-bottom: 16px;">
+                        <label for="review-text" style="display: block; margin-bottom: 8px; font-weight: 500;">Your Review *</label>
+                        <textarea id="review-text" name="review_text" rows="4" placeholder="Share your experience with this product..." required style="width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; resize: vertical;"></textarea>
+                    </div>
+                    <div style="margin-bottom: 16px;">
+                        <label for="review-image" style="display: block; margin-bottom: 8px; font-weight: 500;">Add Image (Optional)</label>
+                        <input type="file" id="review-image" name="image" accept="image/*" style="width: 100%; padding: 8px; border: 1px solid #e2e8f0; border-radius: 8px;">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="background: var(--primary);">Submit Review</button>
+                </form>
+            </div>
+            
+            <!-- Reviews List -->
+            <div class="reviews-list" id="reviews-list">
+                <p class="loading">Loading reviews...</p>
+            </div>
+        </section>
     </main>
 
     <!-- Footer -->

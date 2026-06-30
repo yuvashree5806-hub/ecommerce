@@ -92,6 +92,23 @@
                 </div>
 
                 <div class="form-group">
+                    <label for="register-aadhar">Aadhar Number *</label>
+                    <div class="input-icon-wrapper">
+                        <i class="fa-solid fa-id-card input-icon"></i>
+                        <input type="text" id="register-aadhar" name="aadhar_number" placeholder="12-digit Aadhar number" required maxlength="12" pattern="\d{12}" value="{{ aadhar_number|default:'' }}">
+                    </div>
+                    <small style="color: var(--text-secondary); font-size: 12px; margin-top: 4px; display: block;">Enter your 12-digit Aadhar number for verification</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="register-shipping">Shipping Address *</label>
+                    <div class="input-icon-wrapper">
+                        <i class="fa-solid fa-location-dot input-icon"></i>
+                        <textarea id="register-shipping" name="shipping_address" placeholder="Your complete shipping address for product dispatch" required rows="3">{{ shipping_address|default:'' }}</textarea>
+                    </div>
+                </div>
+
+                <div class="form-group">
                     <label for="register-password">Password *</label>
                     <div class="input-icon-wrapper">
                         <i class="fa-solid fa-lock input-icon"></i>

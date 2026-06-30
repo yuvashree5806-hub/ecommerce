@@ -34,56 +34,170 @@
                     <i class="fa-solid fa-cart-shopping"></i>
                     <span class="cart-badge">0</span>
                 </a>
-                <a href="/login/" class="nav-user-btn active">
-                    <i class="fa-solid fa-user"></i>
-                </a>
+                {% if user.is_authenticated %}
+                    <a href="/profile/" class="nav-profile-btn">
+                        {% if user.profile.profile_picture %}
+                            <img src="{{ user.profile.profile_picture.url }}" alt="Profile" class="nav-profile-img">
+                        {% else %}
+                            <div class="nav-profile-avatar">
+                                <span>{{ user.get_full_name|slice:":2"|upper|default:user.username|slice:":2"|upper }}</span>
+                            </div>
+                        {% endif %}
+                    </a>
+                    <a href="{% url 'logout' %}" class="nav-user-btn logout-btn">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </a>
+                {% else %}
+                    <a href="/login/" class="nav-user-btn">
+                        <i class="fa-solid fa-user"></i>
+                    </a>
+                {% endif %}
             </div>
         </div>
     </nav>
 
     <!-- Profile Container -->
     <main class="profile-page-wrapper">
-        <div class="profile-details-card">
-            <div class="profile-header-banner"></div>
-            <div class="profile-info-body">
-                <div class="profile-avatar-circle">
-                    <span>{{ display_name|slice:":2"|upper }}</span>
+        <div class="profile-container">
+            <!-- Profile Card -->
+            <div class="profile-details-card">
+                <div class="profile-header-banner"></div>
+                <div class="profile-info-body">
+                    <div class="profile-avatar-wrapper">
+                        {% if profile_picture %}
+                            <img src="{{ profile_picture }}" alt="Profile Picture" class="profile-avatar-img">
+                        {% else %}
+                            <div class="profile-avatar-circle">
+                                <span>{{ display_name|slice:":2"|upper }}</span>
+                            </div>
+                        {% endif %}
+                        <label for="profile-picture-upload" class="profile-picture-edit">
+                            <i class="fa-solid fa-camera"></i>
+                        </label>
+                        <input type="file" id="profile-picture-upload" name="profile_picture" accept="image/*" style="display: none;">
+                    </div>
+                    <h2>{{ display_name }}</h2>
+                    <span class="profile-email-badge">{{ email }}</span>
+                    
+                    <hr class="profile-card-divider">
+                    
+                    <div class="profile-meta-details">
+                        <div class="meta-row">
+                            <span class="meta-label"><i class="fa-solid fa-user-tag"></i> Username</span>
+                            <span class="meta-val">{{ username }}</span>
+                        </div>
+                        <div class="meta-row">
+                            <span class="meta-label"><i class="fa-solid fa-clock"></i> Member Since</span>
+                            <span class="meta-val">{{ member_since }}</span>
+                        </div>
+                        <div class="meta-row">
+                            <span class="meta-label"><i class="fa-solid fa-location-dot"></i> Default Address</span>
+                            <span class="meta-val">{{ address|default:"Not set" }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="profile-actions-wrapper">
+                        {% if is_admin %}
+                        <a href="/admin-dashboard/" class="btn btn-profile-orders" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #fff; border: none; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3); margin-bottom: 10px;">
+                            <i class="fa-solid fa-gauge-high"></i> Go to Admin Dashboard
+                        </a>
+                        {% endif %}
+                        <a href="/orders/" class="btn btn-profile-orders">
+                            <i class="fa-solid fa-receipt"></i> View Order History
+                        </a>
+                        <a href="/products/" class="btn btn-profile-shop">
+                            <i class="fa-solid fa-bag-shopping"></i> Start Shopping
+                        </a>
+                        <a href="{% url 'logout' %}" class="btn btn-profile-logout">
+                            <i class="fa-solid fa-right-from-bracket"></i> Logout
+                        </a>
+                    </div>
                 </div>
-                <h2>{{ display_name }}</h2>
-                <span class="profile-email-badge">{{ email }}</span>
-                
-                <hr class="profile-card-divider">
-                
-                <div class="profile-meta-details">
-                    <div class="meta-row">
-                        <span class="meta-label"><i class="fa-solid fa-user-tag"></i> Username</span>
-                        <span class="meta-val">{{ username }}</span>
-                    </div>
-                    <div class="meta-row">
-                        <span class="meta-label"><i class="fa-solid fa-clock"></i> Member Since</span>
-                        <span class="meta-val">{{ member_since }}</span>
-                    </div>
-                    <div class="meta-row">
-                        <span class="meta-label"><i class="fa-solid fa-location-dot"></i> Default Address</span>
-                        <span class="meta-val">{{ address }}</span>
-                    </div>
+            </div>
+
+            <!-- Edit Profile Form -->
+            <div class="profile-edit-card">
+                <div class="edit-card-header">
+                    <h3><i class="fa-solid fa-user-pen"></i> Edit Profile</h3>
+                    <p>Update your personal information</p>
                 </div>
                 
-                <div class="profile-actions-wrapper">
-                    {% if is_admin %}
-                    <a href="/admin-dashboard/" class="btn btn-profile-orders" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #fff; border: none; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3); margin-bottom: 10px;">
-                        <i class="fa-solid fa-gauge-high"></i> Go to Admin Dashboard
-                    </a>
-                    {% endif %}
-                    <a href="/orders/" class="btn btn-profile-orders">
-                        <i class="fa-solid fa-receipt"></i> View Order History
-                    </a>
-                    <a href="/products/" class="btn btn-profile-shop">
-                        <i class="fa-solid fa-bag-shopping"></i> Start Shopping
-                    </a>
-                    <a href="{% url 'logout' %}" class="btn btn-profile-logout">
-                        <i class="fa-solid fa-right-from-bracket"></i> Logout
-                    </a>
+                <form method="post" enctype="multipart/form-data" class="profile-edit-form">
+                    {% csrf_token %}
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="first_name">First Name</label>
+                            <input type="text" id="first_name" name="first_name" value="{{ first_name }}" placeholder="Enter first name">
+                        </div>
+                        <div class="form-group">
+                            <label for="last_name">Last Name</label>
+                            <input type="text" id="last_name" name="last_name" value="{{ last_name }}" placeholder="Enter last name">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone_number">Phone Number</label>
+                        <div class="input-icon-wrapper">
+                            <i class="fa-solid fa-phone input-icon"></i>
+                            <input type="tel" id="phone_number" name="phone_number" value="{{ phone_number }}" placeholder="Enter phone number">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="address">Address</label>
+                        <textarea id="address" name="address" rows="3" placeholder="Enter your address">{{ address }}</textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="profile-picture">Profile Picture (Optional)</label>
+                        <div class="file-upload-wrapper">
+                            <input type="file" id="profile-picture" name="profile_picture" accept="image/*">
+                            <label for="profile-picture" class="file-upload-label">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                                <span>Choose a file or drag and drop</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-save-profile">
+                        <i class="fa-solid fa-save"></i> Save Changes
+                    </button>
+                </form>
+
+                <!-- Password Change Section -->
+                <div class="password-change-section">
+                    <div class="edit-card-header">
+                        <h3><i class="fa-solid fa-key"></i> Change Password</h3>
+                        <p>Update your account password</p>
+                    </div>
+                    
+                    <form method="post" action="{% url 'change_password' %}" class="profile-edit-form">
+                        {% csrf_token %}
+                        
+                        <div class="form-group">
+                            <label for="current_password">Current Password</label>
+                            <div class="input-icon-wrapper">
+                                <i class="fa-solid fa-lock input-icon"></i>
+                                <input type="password" id="current_password" name="current_password" placeholder="Enter current password" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="new_password">New Password</label>
+                                <input type="password" id="new_password" name="new_password" placeholder="Enter new password" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="confirm_password">Confirm Password</label>
+                                <input type="password" id="confirm_password" name="confirm_password" placeholder="Confirm new password" required>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-change-password">
+                            <i class="fa-solid fa-key"></i> Change Password
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>

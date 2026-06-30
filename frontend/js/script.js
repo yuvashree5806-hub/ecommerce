@@ -1,5 +1,77 @@
 const API_BASE = '/api';
 
+// Check if user is authenticated
+async function isAuthenticated() {
+    try {
+        const response = await fetch(`${API_BASE}/cart/`);
+        return response.ok;
+    } catch (error) {
+        return false;
+    }
+}
+
+// Show login reminder modal
+function showLoginReminder() {
+    // Remove existing modal if present
+    const existingModal = document.getElementById('login-reminder-modal');
+    if (existingModal) {
+        existingModal.remove();
+    }
+
+    // Create modal
+    const modal = document.createElement('div');
+    modal.id = 'login-reminder-modal';
+    modal.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 10000;
+        backdrop-filter: blur(4px);
+    `;
+
+    modal.innerHTML = `
+        <div style="background: white; padding: 32px; border-radius: 16px; max-width: 400px; width: 90%; text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);">
+            <div style="font-size: 48px; color: #6366f1; margin-bottom: 16px;">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h2 style="margin: 0 0 12px 0; color: #1e293b; font-size: 24px;">Login Required</h2>
+            <p style="color: #64748b; margin-bottom: 24px; line-height: 1.6;">You need to be logged in to add items to cart or make purchases. Please login to continue.</p>
+            <div style="display: flex; gap: 12px; justify-content: center;">
+                <button id="modal-login-btn" style="background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; transition: transform 0.2s;">
+                    <i class="fa-solid fa-user"></i> Login
+                </button>
+                <button id="modal-close-btn" style="background: #f1f5f9; color: #64748b; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px;">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    // Event listeners
+    document.getElementById('modal-login-btn').addEventListener('click', () => {
+        window.location.href = '/login/';
+    });
+
+    document.getElementById('modal-close-btn').addEventListener('click', () => {
+        modal.remove();
+    });
+
+    // Close on backdrop click
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            modal.remove();
+        }
+    });
+}
+
 // Utility: Read CSRF cookie if needed
 function getCookie(name) {
     let cookieValue = null;
@@ -140,6 +212,41 @@ async function fetchOrders() {
     }
 }
 
+// API: Get product reviews
+async function fetchProductReviews(productId) {
+    try {
+        const response = await fetch(`${API_BASE}/products/${productId}/reviews/`);
+        if (!response.ok) throw new Error('Failed to fetch reviews');
+        return await response.json();
+    } catch (error) {
+        console.error(error);
+        return { reviews: [], average_rating: 0 };
+    }
+}
+
+// API: Submit product review
+async function submitProductReview(productId, rating, reviewText, imageFile = null) {
+    try {
+        const formData = new FormData();
+        formData.append('rating', rating);
+        formData.append('review_text', reviewText);
+        
+        if (imageFile) {
+            formData.append('image', imageFile);
+        }
+        
+        const response = await fetch(`${API_BASE}/products/${productId}/review/`, {
+            method: 'POST',
+            body: formData
+        });
+        if (!response.ok) throw new Error('Failed to submit review');
+        return await response.json();
+    } catch (error) {
+        console.error(error);
+        return { success: false };
+    }
+}
+
 // Global: Update Navbar Cart Badge
 async function updateCartBadge() {
     const badge = document.querySelector('.cart-badge');
@@ -186,23 +293,126 @@ function createProductCard(product) {
 
 // Page: Initialize Home Page (Index)
 async function initIndexPage() {
-    const grid = document.getElementById('featured-grid');
-    if (!grid) return;
+    // Initialize Carousel
+    initCarousel();
     
-    // Fetch products
-    const products = await fetchProducts();
-    grid.innerHTML = '';
-    
-    if (!products.length) {
-        grid.innerHTML = '<p class="loading">No products found in the database.</p>';
-        return;
+    // Initialize Deals Grid
+    const dealsGrid = document.getElementById('deals-grid');
+    if (dealsGrid) {
+        const products = await fetchProducts();
+        dealsGrid.innerHTML = '';
+        
+        if (!products.length) {
+            dealsGrid.innerHTML = '<p class="loading">No products found.</p>';
+        } else {
+            // Display first 4 products as deals
+            const dealsList = products.slice(0, 4);
+            dealsList.forEach(product => {
+                dealsGrid.appendChild(createProductCard(product));
+            });
+        }
     }
     
-    // Display first 8 products
-    const featuredList = products.slice(0, 8);
-    featuredList.forEach(product => {
-        grid.appendChild(createProductCard(product));
+    // Navbar search functionality
+    const navSearchInput = document.getElementById('nav-search-input');
+    const navSearchBtn = document.querySelector('.nav-search-btn');
+    
+    if (navSearchInput && navSearchBtn) {
+        const performSearch = () => {
+            const query = navSearchInput.value.trim();
+            if (query) {
+                window.location.href = `/products/?q=${encodeURIComponent(query)}`;
+            }
+        };
+        
+        navSearchBtn.addEventListener('click', performSearch);
+        navSearchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+    }
+}
+
+// Carousel functionality
+function initCarousel() {
+    const slides = document.querySelectorAll('.carousel-slide');
+    const dots = document.querySelectorAll('.carousel-dot');
+    const prevBtn = document.querySelector('.carousel-prev');
+    const nextBtn = document.querySelector('.carousel-next');
+    
+    if (!slides.length) return;
+    
+    let currentSlide = 0;
+    const totalSlides = slides.length;
+    
+    function showSlide(index) {
+        slides.forEach((slide, i) => {
+            slide.classList.remove('active');
+            dots[i].classList.remove('active');
+        });
+        
+        slides[index].classList.add('active');
+        dots[index].classList.add('active');
+        currentSlide = index;
+    }
+    
+    function nextSlide() {
+        const next = (currentSlide + 1) % totalSlides;
+        showSlide(next);
+    }
+    
+    function prevSlide() {
+        const prev = (currentSlide - 1 + totalSlides) % totalSlides;
+        showSlide(prev);
+    }
+    
+    if (prevBtn) {
+        prevBtn.addEventListener('click', prevSlide);
+    }
+    
+    if (nextBtn) {
+        nextBtn.addEventListener('click', nextSlide);
+    }
+    
+    dots.forEach((dot, index) => {
+        dot.addEventListener('click', () => {
+            showSlide(index);
+        });
     });
+    
+    // Auto-advance carousel every 5 seconds
+    setInterval(nextSlide, 5000);
+}
+
+// Create masonry grid item
+function createMasonryItem(product, index) {
+    const item = document.createElement('div');
+    
+    // Add size classes based on index for variety
+    const sizeClasses = ['featured-large', 'featured-tall', 'featured-wide', '', '', ''];
+    const sizeClass = sizeClasses[index % sizeClasses.length];
+    
+    item.className = `masonry-item ${sizeClass}`;
+    
+    item.innerHTML = `
+        <img src="${product.image}" alt="${product.name}" class="masonry-image" onerror="this.src='/static/images/laptop.jpg'">
+        <div class="masonry-content">
+            <span class="masonry-category">${product.category || 'General'}</span>
+            <h3 class="masonry-title">${product.name}</h3>
+            <div class="masonry-price">₹${parseFloat(product.price).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+            <div class="masonry-actions">
+                <button class="masonry-btn masonry-btn-secondary" onclick="window.location.href='/product-details/?id=${product.id}'">
+                    <i class="fa-solid fa-eye"></i> View
+                </button>
+                <button class="masonry-btn masonry-btn-primary btn-card-add" data-product-id="${product.id}">
+                    <i class="fa-solid fa-cart-plus"></i> Add
+                </button>
+            </div>
+        </div>
+    `;
+    
+    return item;
 }
 
 // Page: Initialize Catalog (Products Page)
@@ -363,6 +573,13 @@ async function initProductDetailsPage() {
     const btnAdd = detailsRoot.querySelector('.btn-add-details');
     if (btnAdd) {
         btnAdd.addEventListener('click', async () => {
+            // Check authentication first
+            const authenticated = await isAuthenticated();
+            if (!authenticated) {
+                showLoginReminder();
+                return;
+            }
+
             const qty = parseInt(qtyInput.value) || 1;
             const res = await updateCartQuantity(product.id, qty);
             if (res && res.success) {
@@ -375,6 +592,13 @@ async function initProductDetailsPage() {
     const btnBuy = detailsRoot.querySelector('.btn-buy-details');
     if (btnBuy) {
         btnBuy.addEventListener('click', async () => {
+            // Check authentication first
+            const authenticated = await isAuthenticated();
+            if (!authenticated) {
+                showLoginReminder();
+                return;
+            }
+
             const qty = parseInt(qtyInput.value) || 1;
             const res = await updateCartQuantity(product.id, qty);
             if (res && res.success) {
@@ -382,12 +606,267 @@ async function initProductDetailsPage() {
             }
         });
     }
+    
+    // Load reviews
+    window.currentProductSeller = product.seller_id; // Store seller ID for reply functionality
+    await loadProductReviews(productId);
+    
+    // Add event listeners for seller reply buttons
+    initSellerReplyButtons();
+}
+
+// Load and display product reviews
+async function loadProductReviews(productId) {
+    const reviewsList = document.getElementById('reviews-list');
+    const reviewFormContainer = document.getElementById('review-form-container');
+    const avgRatingStars = document.getElementById('avg-rating-stars');
+    const avgRatingText = document.getElementById('avg-rating-text');
+    const reviewCount = document.getElementById('review-count');
+    
+    if (!reviewsList) return;
+    
+    const data = await fetchProductReviews(productId);
+    const reviews = data.reviews || [];
+    const avgRating = data.average_rating || 0;
+    
+    // Display average rating
+    const fullStars = Math.floor(avgRating);
+    const hasHalfStar = avgRating - fullStars >= 0.5;
+    let starsHtml = '';
+    for (let i = 0; i < 5; i++) {
+        if (i < fullStars) {
+            starsHtml += '<span style="color: #fbbf24;">★</span>';
+        } else if (i === fullStars && hasHalfStar) {
+            starsHtml += '<span style="color: #fbbf24;">★</span>';
+        } else {
+            starsHtml += '<span style="color: #cbd5e1;">★</span>';
+        }
+    }
+    avgRatingStars.innerHTML = starsHtml;
+    avgRatingText.textContent = avgRating.toFixed(1);
+    reviewCount.textContent = `(${reviews.length} review${reviews.length !== 1 ? 's' : ''})`;
+    
+    // Show review form only if user is logged in and is a customer (not seller)
+    try {
+        const cartResponse = await fetch(`${API_BASE}/cart/`);
+        const cartData = await cartResponse.json();
+        
+        // Check if cart request succeeded and user is not a seller
+        if (cartResponse.ok && !cartData.error) {
+            reviewFormContainer.style.display = 'block';
+        } else {
+            // User is a seller or not logged in, hide review form
+            reviewFormContainer.style.display = 'none';
+        }
+    } catch (e) {
+        // User not logged in, hide review form
+        reviewFormContainer.style.display = 'none';
+    }
+    
+    // Display reviews
+    reviewsList.innerHTML = '';
+    
+    if (!reviews.length) {
+        reviewsList.innerHTML = '<p style="color: var(--text-secondary); text-align: center; padding: 20px;">No reviews yet. Be the first to review this product!</p>';
+        return;
+    }
+    
+    reviews.forEach(review => {
+        const reviewCard = document.createElement('div');
+        reviewCard.style.cssText = 'background: #f8fafc; padding: 20px; border-radius: 12px; margin-bottom: 16px;';
+        
+        const stars = '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating);
+        
+        let imageHtml = '';
+        if (review.image) {
+            imageHtml = `<img src="${review.image}" alt="Review image" style="max-width: 200px; max-height: 200px; border-radius: 8px; margin-top: 12px; cursor: pointer;" onclick="window.open('${review.image}', '_blank')">`;
+        }
+        
+        // Check if current user is the seller of this product
+        const isSeller = window.currentProductSeller === review.product_seller;
+        let replySection = '';
+        
+        if (review.replies && review.replies.length > 0) {
+            replySection = '<div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #e2e8f0;">';
+            review.replies.forEach(reply => {
+                replySection += `
+                    <div style="background: #e0e7ff; padding: 12px; border-radius: 8px; margin-bottom: 8px;">
+                        <div style="font-weight: 600; color: var(--primary); font-size: 14px;">
+                            <i class="fa-solid fa-store"></i> ${reply.seller_brand || reply.seller}
+                            <span style="font-weight: 400; color: var(--text-secondary); font-size: 12px; margin-left: 8px;">${reply.created_at}</span>
+                        </div>
+                        <p style="color: var(--text-secondary); margin: 8px 0 0 0; font-size: 14px;">${reply.reply_text}</p>
+                    </div>
+                `;
+            });
+            replySection += '</div>';
+        }
+        
+        let sellerReplyButton = '';
+        if (isSeller) {
+            sellerReplyButton = `
+                <button class="btn-reply" data-review-id="${review.id}" style="margin-top: 12px; padding: 8px 16px; background: var(--primary); color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px;">
+                    <i class="fa-solid fa-reply"></i> Reply
+                </button>
+                <div class="reply-form-container" data-review-id="${review.id}" style="display: none; margin-top: 12px;">
+                    <textarea class="reply-textarea" rows="2" placeholder="Write your reply..." style="width: 100%; padding: 8px; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 8px;"></textarea>
+                    <button class="btn-submit-reply" data-review-id="${review.id}" style="padding: 8px 16px; background: var(--primary); color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px;">Submit Reply</button>
+                </div>
+            `;
+        }
+        
+        reviewCard.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                <div>
+                    <div style="font-weight: 600; color: var(--primary);">${review.user}</div>
+                    <div style="color: #fbbf24; font-size: 18px; margin-top: 4px;">${stars}</div>
+                </div>
+                <div style="font-size: 12px; color: var(--text-secondary);">${review.created_at}</div>
+            </div>
+            <p style="color: var(--text-secondary); line-height: 1.6;">${review.review_text}</p>
+            ${imageHtml}
+            ${replySection}
+            ${sellerReplyButton}
+        `;
+        reviewsList.appendChild(reviewCard);
+    });
+    
+    // Initialize review form
+    initReviewForm(productId);
+}
+
+// Initialize seller reply buttons
+function initSellerReplyButtons() {
+    document.querySelectorAll('.btn-reply').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const reviewId = btn.dataset.reviewId;
+            const replyForm = document.querySelector(`.reply-form-container[data-review-id="${reviewId}"]`);
+            if (replyForm) {
+                replyForm.style.display = replyForm.style.display === 'none' ? 'block' : 'none';
+            }
+        });
+    });
+    
+    document.querySelectorAll('.btn-submit-reply').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const reviewId = btn.dataset.reviewId;
+            const replyTextarea = document.querySelector(`.reply-textarea[data-review-id="${reviewId}"]`);
+            const replyText = replyTextarea.value.trim();
+            
+            if (!replyText) {
+                alert('Please enter a reply.');
+                return;
+            }
+            
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
+            
+            const result = await submitSellerReply(reviewId, replyText);
+            
+            if (result.success) {
+                alert('Reply submitted successfully!');
+                // Reload reviews to show the new reply
+                const productId = new URLSearchParams(window.location.search).get('id');
+                await loadProductReviews(productId);
+                // Re-initialize reply buttons
+                initSellerReplyButtons();
+            } else {
+                alert(result.error || 'Failed to submit reply. Please try again.');
+            }
+            
+            btn.disabled = false;
+            btn.innerHTML = 'Submit Reply';
+        });
+    });
+}
+
+// Submit seller reply
+async function submitSellerReply(reviewId, replyText) {
+    try {
+        const response = await fetch(`${API_BASE}/reviews/${reviewId}/reply/`, {
+            method: 'POST',
+            headers: getRequestHeaders(),
+            body: JSON.stringify({ reply_text: replyText })
+        });
+        if (!response.ok) throw new Error('Failed to submit reply');
+        return await response.json();
+    } catch (error) {
+        console.error(error);
+        return { success: false };
+    }
+}
+
+// Initialize review form with star rating
+function initReviewForm(productId) {
+    const reviewForm = document.getElementById('review-form');
+    const starRatingInput = document.getElementById('star-rating-input');
+    const ratingInput = document.getElementById('rating-input');
+    
+    if (!reviewForm || !starRatingInput) return;
+    
+    // Star rating click handler
+    starRatingInput.querySelectorAll('.star').forEach(star => {
+        star.style.color = '#cbd5e1';
+        star.addEventListener('click', () => {
+            const rating = parseInt(star.dataset.rating);
+            ratingInput.value = rating;
+            
+            // Update star colors
+            starRatingInput.querySelectorAll('.star').forEach((s, index) => {
+                if (index < rating) {
+                    s.style.color = '#fbbf24';
+                } else {
+                    s.style.color = '#cbd5e1';
+                }
+            });
+        });
+    });
+    
+    // Form submission
+    reviewForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const rating = parseInt(ratingInput.value);
+        const reviewText = document.getElementById('review-text').value.trim();
+        const reviewImage = document.getElementById('review-image').files[0];
+        
+        if (!rating || !reviewText) {
+            alert('Please provide both rating and review text.');
+            return;
+        }
+        
+        const submitBtn = reviewForm.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
+        
+        const result = await submitProductReview(productId, rating, reviewText, reviewImage);
+        
+        if (result.success) {
+            alert('Review submitted successfully!');
+            reviewForm.reset();
+            ratingInput.value = '';
+            starRatingInput.querySelectorAll('.star').forEach(s => s.style.color = '#cbd5e1');
+            await loadProductReviews(productId); // Reload reviews
+        } else {
+            alert(result.error || 'Failed to submit review. Please try again.');
+        }
+        
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = 'Submit Review';
+    });
 }
 
 // Page: Initialize Cart Page
 async function initCartPage() {
     const itemsList = document.getElementById('cart-items-list');
     if (!itemsList) return;
+
+    // Check authentication
+    const authenticated = await isAuthenticated();
+    if (!authenticated) {
+        showLoginReminder();
+        return;
+    }
     
     const subtotalEl = document.getElementById('invoice-subtotal');
     const shippingEl = document.getElementById('invoice-shipping');
@@ -456,14 +935,13 @@ async function initCartPage() {
         });
         
         // Invoice breakdowns
-        // Free shipping on order total > ₹1,000, else ₹99.00
-        const shippingFee = itemsSubtotal > 1000 ? 0 : 99.00;
-        const gstTax = itemsSubtotal * 0.18;
-        const grandTotal = itemsSubtotal + shippingFee + gstTax;
+        // Delivery charge: ₹40 if order < ₹500, else free
+        const deliveryCharge = itemsSubtotal < 500 ? 40 : 0;
+        const grandTotal = itemsSubtotal + deliveryCharge;
         
         subtotalEl.textContent = formatPrice(itemsSubtotal);
-        shippingEl.textContent = shippingFee === 0 ? 'Free' : `₹${formatPrice(shippingFee)}`;
-        taxEl.textContent = formatPrice(gstTax);
+        shippingEl.textContent = deliveryCharge === 0 ? 'Free' : `₹${formatPrice(deliveryCharge)}`;
+        taxEl.textContent = '0.00';
         totalEl.textContent = formatPrice(grandTotal);
     }
     
@@ -501,10 +979,17 @@ async function initCartPage() {
 async function initCheckoutPage() {
     const itemsList = document.getElementById('checkout-items-list');
     if (!itemsList) return;
+
+    // Check authentication
+    const authenticated = await isAuthenticated();
+    if (!authenticated) {
+        showLoginReminder();
+        return;
+    }
     
     const subtotalEl = document.getElementById('checkout-subtotal');
     const shippingEl = document.getElementById('checkout-shipping');
-    const taxEl = document.getElementById('checkout-tax');
+    const arrivalEl = document.getElementById('checkout-arrival');
     const totalEl = document.getElementById('checkout-total');
     
     const checkoutBtn = document.getElementById('btn-submit-order');
@@ -536,13 +1021,23 @@ async function initCheckoutPage() {
         itemsList.appendChild(row);
     });
     
-    const shippingFee = subtotalSum > 1000 ? 0 : 99.00;
-    const gstTax = subtotalSum * 0.18;
-    const grandTotal = subtotalSum + shippingFee + gstTax;
+    // Delivery charge: ₹40 if order < ₹500, else free
+    const deliveryCharge = subtotalSum < 500 ? 40 : 0;
+    const grandTotal = subtotalSum + deliveryCharge;
+    
+    // Calculate estimated arrival date (7 days from now)
+    const arrivalDate = new Date();
+    arrivalDate.setDate(arrivalDate.getDate() + 7);
+    const arrivalDateStr = arrivalDate.toLocaleDateString('en-IN', { 
+        weekday: 'short', 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric' 
+    });
     
     subtotalEl.textContent = formatPrice(subtotalSum);
-    shippingEl.textContent = shippingFee === 0 ? 'Free' : `₹${formatPrice(shippingFee)}`;
-    taxEl.textContent = formatPrice(gstTax);
+    shippingEl.textContent = deliveryCharge === 0 ? 'Free' : `₹${formatPrice(deliveryCharge)}`;
+    arrivalEl.textContent = arrivalDateStr;
     totalEl.textContent = formatPrice(grandTotal);
     
     // Handle Place Order Submit Button Click
@@ -621,6 +1116,16 @@ async function initOrdersPage() {
             `;
         });
         
+        // Cancel button HTML if order can be cancelled
+        let cancelBtnHtml = '';
+        if (order.can_cancel) {
+            cancelBtnHtml = `
+                <button class="btn-cancel-order" data-order-id="${order.id}" style="background: var(--danger); color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; margin-top: 12px;display: inline-flex; align-items: center; gap: 6px;">
+                    <i class="fa-solid fa-times"></i> Cancel Order
+                </button>
+            `;
+        }
+        
         card.innerHTML = `
             <div class="order-card-header">
                 <div class="order-header-cell">
@@ -629,7 +1134,7 @@ async function initOrdersPage() {
                 </div>
                 <div class="order-header-cell">
                     <span class="order-cell-label">Total Amount</span>
-                    <span class="order-cell-val" style="font-weight: 700; color: var(--primary);">₹${formatPrice(order.total_amount)}</span>
+                    <span class="order-cell-val" style="font-weight: 700; color: var(--primary);">₹${formatPrice(order.final_amount || order.total_amount)}</span>
                 </div>
                 <div class="order-header-cell">
                     <span class="order-cell-label">Order Status</span>
@@ -644,9 +1149,53 @@ async function initOrdersPage() {
                 <div class="order-items-grid">
                     ${itemsHtml}
                 </div>
+                <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                    <div style="font-size: 13px; color: var(--text-secondary);">
+                        <span style="display: block;">Delivery Charge: ₹${formatPrice(order.delivery_charge)}</span>
+                        ${order.estimated_arrival_date ? `<span style="display: block; margin-top: 4px; color: var(--success);"><i class="fa-solid fa-truck"></i> Est. Arrival: ${order.estimated_arrival_date}</span>` : ''}
+                        ${order.can_cancel_until ? `<span style="display: block; margin-top: 4px; font-size: 12px;">Can cancel until: ${order.can_cancel_until}</span>` : ''}
+                    </div>
+                    ${cancelBtnHtml}
+                </div>
             </div>
         `;
         listRoot.appendChild(card);
+    });
+    
+    // Add cancel button event listeners
+    listRoot.querySelectorAll('.btn-cancel-order').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const orderId = btn.dataset.orderId;
+            if (!confirm('Are you sure you want to cancel this order?')) {
+                return;
+            }
+            
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Cancelling...';
+            
+            try {
+                const response = await fetch(`${API_BASE}/orders/${orderId}/cancel/`, {
+                    method: 'POST',
+                    headers: getRequestHeaders()
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('Order cancelled successfully.');
+                    await initOrdersPage(); // Reload orders
+                } else {
+                    alert(result.error || 'Failed to cancel order.');
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-times"></i> Cancel Order';
+                }
+            } catch (err) {
+                console.error(err);
+                alert('An error occurred while cancelling the order.');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-times"></i> Cancel Order';
+            }
+        });
     });
 }
 
@@ -656,6 +1205,13 @@ function initGlobalActions() {
         // Add to cart click
         const addBtn = event.target.closest('.btn-card-add');
         if (addBtn) {
+            // Check authentication first
+            const authenticated = await isAuthenticated();
+            if (!authenticated) {
+                showLoginReminder();
+                return;
+            }
+
             const prodId = addBtn.dataset.productId;
             addBtn.disabled = true;
             const originalHtml = addBtn.innerHTML;

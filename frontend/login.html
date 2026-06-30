@@ -45,26 +45,31 @@
     <main class="auth-page-wrapper">
         <div class="auth-card-container">
             <div class="auth-header">
+                <div class="auth-logo">
+                    <i class="fa-solid fa-bolt"></i> Yuva<span>Shop</span>
+                </div>
                 <h2>Welcome Back</h2>
                 <p>Sign in to access your profile, cart, and orders</p>
             </div>
             
             <!-- Role Selection Tabs -->
-            <div class="auth-role-tabs" style="display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px;">
-                <button type="button" id="btn-customer-role" style="flex: 1; padding: 10px; border: none; background: none; color: #fff; font-family: var(--font-outfit); font-weight: 600; font-size: 14px; border-bottom: 2px solid #6366f1; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                    <i class="fa-solid fa-user"></i> Customer Login
+            <div class="auth-role-tabs">
+                <button type="button" id="btn-customer-role" class="auth-tab active">
+                    <i class="fa-solid fa-user"></i> Customer
                 </button>
-                <button type="button" id="btn-admin-role" style="flex: 1; padding: 10px; border: none; background: none; color: #9ca3af; font-family: var(--font-outfit); font-weight: 600; font-size: 14px; border-bottom: 2px solid transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.3s ease;">
-                    <i class="fa-solid fa-user-shield"></i> Admin Login
+                <button type="button" id="btn-admin-role" class="auth-tab">
+                    <i class="fa-solid fa-user-shield"></i> Admin
                 </button>
             </div>
 
             <!-- Admin Demo Alert Block -->
-            <div id="admin-info-block" style="display: none; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 8px; padding: 14px; margin-bottom: 20px; font-size: 13px; color: #f59e0b; line-height: 1.5; animation: fadeIn 0.3s ease;">
-                <i class="fa-solid fa-triangle-exclamation" style="margin-right: 6px;"></i>
-                <strong>Administrator Mode</strong><br>
-                For testing purposes, click <a href="#" id="autofill-admin-btn" style="color: #fff; text-decoration: underline; font-weight: 700;">here to autofill</a> admin credentials:
-                <br>ID: <span style="color: #fff; font-family: monospace;">admin</span> | Password: <span style="color: #fff; font-family: monospace;">admin123</span>
+            <div id="admin-info-block" class="admin-info-block">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <div class="admin-info-content">
+                    <strong>Administrator Mode</strong>
+                    <p>For testing purposes, click <a href="#" id="autofill-admin-btn">here to autofill</a> admin credentials:</p>
+                    <p>ID: <span>admin</span> | Password: <span>admin123</span></p>
+                </div>
             </div>
             
             <form class="auth-form" id="login-form" method="post" action="{% url 'login' %}">
@@ -142,16 +147,9 @@
             
             if (btnCustomer && btnAdmin && adminInfoBlock && loginEmailInput) {
                 btnCustomer.addEventListener('click', () => {
-                    // Update tabs active state
-                    btnCustomer.style.borderBottom = '2px solid #6366f1';
-                    btnCustomer.style.color = '#fff';
-                    btnAdmin.style.borderBottom = '2px solid transparent';
-                    btnAdmin.style.color = '#9ca3af';
-                    
-                    // Hide admin info block
+                    btnCustomer.classList.add('active');
+                    btnAdmin.classList.remove('active');
                     adminInfoBlock.style.display = 'none';
-                    
-                    // Reset inputs
                     loginEmailLabel.textContent = 'Email Address';
                     loginEmailInput.placeholder = 'name@domain.com';
                     loginEmailInput.type = 'email';
@@ -159,16 +157,9 @@
                 });
                 
                 btnAdmin.addEventListener('click', () => {
-                    // Update tabs active state
-                    btnAdmin.style.borderBottom = '2px solid #f59e0b';
-                    btnAdmin.style.color = '#fff';
-                    btnCustomer.style.borderBottom = '2px solid transparent';
-                    btnCustomer.style.color = '#9ca3af';
-                    
-                    // Show admin info block
+                    btnAdmin.classList.add('active');
+                    btnCustomer.classList.remove('active');
                     adminInfoBlock.style.display = 'block';
-                    
-                    // Adjust inputs for admin login (which can be username or email)
                     loginEmailLabel.textContent = 'Admin Username or Email';
                     loginEmailInput.placeholder = 'Enter Admin ID / Email';
                     loginEmailInput.type = 'text';

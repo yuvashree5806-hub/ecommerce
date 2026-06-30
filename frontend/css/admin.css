@@ -1,14 +1,14 @@
 /* YuvaShop Admin Dashboard Stylesheet */
 :root {
     --bg-dark: #0b0f19;
-    --card-bg: rgba(27, 43, 88, 0.7);
+    --card-bg: rgba(17, 59, 173, 0.7);
     --card-border: rgba(255, 255, 255, 0.08);
     --text-primary: #f3f4f6;
     --text-secondary: #9ca3af;
     --primary-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
     --accent-glow: 0 0 20px rgba(99, 102, 241, 0.35);
     
-    --success: #10b981;
+    --success: #09529378;
     --warning: #f59e0b;
     --danger: #ef4444;
     --info: #06b6d4;
@@ -16,7 +16,7 @@
     --font-inter: 'Inter', sans-serif;
 }
 
-body.admin-body {
+body.admin-body { 
     background-color: var(--bg-dark);
     color: var(--text-primary);
     font-family: var(--font-inter);

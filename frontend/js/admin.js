@@ -283,9 +283,6 @@ function renderProducts(productsList) {
             <td><span class="badge ${badgeClass}">${badgeText}</span></td>
             <td>
                 <div class="actions-cell" style="justify-content: flex-end;">
-                    <button class="btn-action edit" data-product-id="${p.id}" title="Edit Product details">
-                        <i class="fa-solid fa-pen-to-square"></i>
-                    </button>
                     <button class="btn-action delete" data-product-id="${p.id}" title="Delete Product">
                         <i class="fa-solid fa-trash-can"></i>
                     </button>
@@ -296,9 +293,6 @@ function renderProducts(productsList) {
     });
 
     // Attach actions event listeners
-    tbody.querySelectorAll('.btn-action.edit').forEach(btn => {
-        btn.addEventListener('click', () => openEditProductModal(btn.dataset.productId));
-    });
     tbody.querySelectorAll('.btn-action.delete').forEach(btn => {
         btn.addEventListener('click', () => deleteProduct(btn.dataset.productId));
     });
@@ -449,14 +443,6 @@ function renderCustomers(customersList) {
 
 // 8. Modals Initialization
 function initModals() {
-    const btnOpenAdd = document.getElementById('btn-add-product-modal');
-    
-    if (btnOpenAdd) {
-        btnOpenAdd.addEventListener('click', () => {
-            document.getElementById('modal-add-product').classList.add('open');
-        });
-    }
-
     // Modal close binds
     document.querySelectorAll('[data-close]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -758,7 +744,7 @@ async function loadSellersTable() {
     const tbody = document.getElementById('sellers-table-body');
     if (!tbody) return;
 
-    tbody.innerHTML = '<tr><td colspan="6" class="empty-state-admin"><i class="fa-solid fa-spinner fa-spin"></i> Loading sellers directory...</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8" class="empty-state-admin"><i class="fa-solid fa-spinner fa-spin"></i> Loading sellers directory...</td></tr>';
     
     try {
         const res = await fetch(`${ADMIN_API}/sellers/`);
@@ -769,7 +755,7 @@ async function loadSellersTable() {
         renderSellers(allSellers);
     } catch (err) {
         console.error(err);
-        tbody.innerHTML = '<tr><td colspan="6" class="empty-state-admin" style="color: var(--danger);">Failed to retrieve seller records.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-state-admin" style="color: var(--danger);">Failed to retrieve seller records.</td></tr>';
     }
 }
 
@@ -780,20 +766,155 @@ function renderSellers(sellersList) {
     tbody.innerHTML = '';
     
     if (!sellersList.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="empty-state-admin">No sellers match your search query.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state-admin">No sellers match your search query.</td></tr>';
         return;
     }
 
     sellersList.forEach(s => {
         const row = document.createElement('tr');
+        
+        // Determine status badges
+        let statusHtml = '';
+        if (s.is_banned) {
+            statusHtml = '<span class="badge" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2);">Banned</span>';
+        } else if (s.is_verified) {
+            statusHtml = '<span class="badge" style="background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2);">Verified</span>';
+        } else {
+            statusHtml = '<span class="badge" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.2);">Pending</span>';
+        }
+        
+        // Actions buttons
+        let actionsHtml = '';
+        if (s.is_banned) {
+            actionsHtml = `
+                <button class="btn-action unban" data-seller-id="${s.id}" title="Unban Seller" style="background: var(--success);">
+                    <i class="fa-solid fa-user-check"></i>
+                </button>
+            `;
+        } else {
+            if (s.is_verified) {
+                actionsHtml = `
+                    <button class="btn-action ban" data-seller-id="${s.id}" title="Ban Seller" style="background: var(--danger);">
+                        <i class="fa-solid fa-ban"></i>
+                    </button>
+                `;
+            } else {
+                actionsHtml = `
+                    <button class="btn-action verify" data-seller-id="${s.id}" title="Verify Seller" style="background: var(--success);">
+                        <i class="fa-solid fa-check"></i>
+                    </button>
+                    <button class="btn-action ban" data-seller-id="${s.id}" title="Ban Seller" style="background: var(--danger);">
+                        <i class="fa-solid fa-ban"></i>
+                    </button>
+                `;
+            }
+        }
+        
         row.innerHTML = `
-            <td style="font-weight: 700; color: #6366f1;"><i class="fa-solid fa-store" style="margin-right: 6px;"></i> ${s.brand_name}</td>
-            <td>${s.name}</td>
-            <td>${s.email}</td>
-            <td>${s.phone || 'N/A'}</td>
-            <td>${s.date_joined}</td>
-            <td style="text-align: right; font-weight: 600;">${s.products_count} products</td>
+            <td style="font-weight: 700; color: #6366f1; min-width: 150px;"><i class="fa-solid fa-store" style="margin-right: 6px;"></i> ${s.brand_name}</td>
+            <td style="min-width: 120px;">${s.name}</td>
+            <td style="min-width: 180px;">${s.email}</td>
+            <td style="min-width: 120px;">${s.phone || 'N/A'}</td>
+            <td style="font-weight: 600; color: #a855f7; min-width: 150px;">${s.seller_unique_id || '<span style="color: var(--text-secondary); font-style: italic;">Not Generated</span>'}</td>
+            <td style="min-width: 120px;">${s.date_joined}</td>
+            <td style="min-width: 100px;">${statusHtml}</td>
+            <td style="text-align: right; min-width: 150px;">
+                <div class="actions-cell" style="justify-content: flex-end;">
+                    ${actionsHtml}
+                </div>
+            </td>
         `;
         tbody.appendChild(row);
     });
+    
+    // Attach action event listeners
+    tbody.querySelectorAll('.btn-action.verify').forEach(btn => {
+        btn.addEventListener('click', () => verifySeller(btn.dataset.sellerId));
+    });
+    tbody.querySelectorAll('.btn-action.ban').forEach(btn => {
+        btn.addEventListener('click', () => banSeller(btn.dataset.sellerId));
+    });
+    tbody.querySelectorAll('.btn-action.unban').forEach(btn => {
+        btn.addEventListener('click', () => unbanSeller(btn.dataset.sellerId));
+    });
+}
+
+// Verify seller and assign unique ID
+async function verifySeller(sellerId) {
+    if (!confirm('Are you sure you want to verify this seller? This will assign a unique seller ID and allow them to login.')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${ADMIN_API}/sellers/${sellerId}/verify/`, {
+            method: 'POST',
+            headers: getRequestHeaders()
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            alert(`Seller verified successfully! Unique ID: ${result.seller_unique_id}`);
+            await loadSellersTable();
+        } else {
+            alert(result.error || 'Failed to verify seller.');
+        }
+    } catch (err) {
+        console.error(err);
+        alert('An error occurred while verifying the seller.');
+    }
+}
+
+// Ban seller
+async function banSeller(sellerId) {
+    if (!confirm('Are you sure you want to ban this seller? They will not be able to login or manage their products.')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${ADMIN_API}/sellers/${sellerId}/ban/`, {
+            method: 'POST',
+            headers: getRequestHeaders(),
+            body: JSON.stringify({ ban: true })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            alert('Seller has been banned.');
+            await loadSellersTable();
+        } else {
+            alert(result.error || 'Failed to ban seller.');
+        }
+    } catch (err) {
+        console.error(err);
+        alert('An error occurred while banning the seller.');
+    }
+}
+
+// Unban seller
+async function unbanSeller(sellerId) {
+    if (!confirm('Are you sure you want to unban this seller? They will be able to login again.')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${ADMIN_API}/sellers/${sellerId}/ban/`, {
+            method: 'POST',
+            headers: getRequestHeaders(),
+            body: JSON.stringify({ ban: false })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            alert('Seller has been unbanned.');
+            await loadSellersTable();
+        } else {
+            alert(result.error || 'Failed to unban seller.');
+        }
+    } catch (err) {
+        console.error(err);
+        alert('An error occurred while unbanning the seller.');
+    }
 }

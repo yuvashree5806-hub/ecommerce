@@ -59,11 +59,12 @@
                     </div>
                 {% endif %}
                 <div class="form-group">
-                    <label for="login-email">Seller Email Address</label>
+                    <label for="login-seller-id">Seller Unique ID</label>
                     <div class="input-icon-wrapper">
-                        <i class="fa-solid fa-envelope input-icon"></i>
-                        <input type="email" id="login-email" name="email" placeholder="seller@domain.com" required value="{{ email|default:'' }}">
+                        <i class="fa-solid fa-fingerprint input-icon"></i>
+                        <input type="text" id="login-seller-id" name="seller_id" placeholder="SELLER-XXXXXXXXXX" required value="{{ seller_id|default:'' }}">
                     </div>
+                    <small style="color: var(--text-secondary); font-size: 12px; margin-top: 4px; display: block;">Enter the unique seller ID provided after verification</small>
                 </div>
 
                 <div class="form-group">
